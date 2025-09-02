@@ -1,13 +1,33 @@
 # add your settings here (overriding the defaults)
 
+#biocypher:
+#  offline: true
+#  debug: false
+#  schema_config_path: config/schema_config.yaml
+#  cache_directory: .cache
+#
+#neo4j:
+#  delimiter: '\t'
+#  array_delimiter: "|"
+#  skip_duplicate_nodes: true
+#  skip_bad_relationships: true
+
+#---------------------------------------------------------------
+#--------        BIOCYPHER GENERAL CONFIGURATION        --------
+#---------------------------------------------------------------
 biocypher:
   offline: true
   debug: false
   schema_config_path: config/schema_config.yaml
   cache_directory: .cache
 
+#----------------------------------------------------
+#--------        OUTPUT CONFIGURATION        --------
+#----------------------------------------------------
 neo4j:
+  database_name: neo4j-shuangshuang
   delimiter: '\t'
-  array_delimiter: "|"
+  array_delimiter: '|'
   skip_duplicate_nodes: true
   skip_bad_relationships: true
+  import_call_bin_prefix: /home/shuangshuangli/.config/Neo4j\ Desktop/Application/relate-data/dbmss/dbms-2bd86360-1e86-4eb7-98fb-da82a6e7debf/bin/

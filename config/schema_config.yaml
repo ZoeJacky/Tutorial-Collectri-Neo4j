@@ -1,21 +1,108 @@
 # add your desired knowledge graph components here
 
-protein:
-    represented_as: node
-    preferred_id: uniprot
-    input_label: uniprot_protein
+#protein:
+#    represented_as: node
+#    preferred_id: uniprot
+#    input_label: uniprot_protein
+#
+#disease:
+#    represented_as: node
+#    preferred_id: doid
+#    input_label: do_disease
+#
+#protein interaction:
+#    is_a: pairwise molecular interaction
+#    represented_as: edge
+#    input_label: protein_protein_interaction
+#
+#protein to disease association:
+#    is_a: association
+#    represented_as: edge
+#    input_label: protein_disease_association
 
-disease:
-    represented_as: node
-    preferred_id: doid
-    input_label: do_disease
+#-------------------------------------------------------------------
+#-------------------------      NODES      -------------------------
+#-------------------------------------------------------------------
+#====   PARENT NODES
+#protein:
+#    represented_as: node
+#    preferred_id: uniprot
+#    input_label: uniprot_protein
 
-protein interaction:
+gene:
+    represented_as: node
+    input_label: regulons
+
+
+#-------------------------------------------------------------------
+#------------------      RELATIONSHIPS (EDGES)     -----------------
+#-------------------------------------------------------------------
+#====   PARENT EDGES
+#protein protein interaction:
+#    is_a: pairwise molecular interaction
+#    represented_as: edge
+#    input_label: protein_protein_interaction
+#    properties:
+#        is_stimulation: bool
+#        is_inhibition: bool
+#        consensus_direction: bool
+#        consensus_stimulation: boo
+
+regulon regulon interaction:
     is_a: pairwise molecular interaction
     represented_as: edge
-    input_label: protein_protein_interaction
+    input_label: regulon_regulon_interaction
+    properties:
+        resources: string
+        references: string
+        weight: float
 
-protein to disease association:
-    is_a: association
+#====   INHERITED EDGES
+#activation:
+#    is_a: protein protein interaction
+#    inherit_properties: true
+#    represented_as: edge
+#    input_label: activation
+#
+#binding:
+#    is_a: protein protein interaction
+#    inherit_properties: true
+#    represented_as: edge
+#    input_label: binding
+#
+#inhibition:
+#    is_a: protein protein interaction
+#    inherit_properties: true
+#    represented_as: edge
+#    input_label: inhibition
+#
+#phosphorylation:
+#    is_a: protein protein interaction
+#    inherit_properties: true
+#    represented_as: edge
+#    input_label: phosphorylation
+#
+#ubiquitination:
+#    is_a: protein protein interaction
+#    inherit_properties: true
+#    represented_as: edge
+#    input_label: ubiquitination
+
+default activation:
+    is_a: regulon regulon interaction
+    inherit_properties: true
     represented_as: edge
-    input_label: protein_disease_association
+    input_label: default activation
+
+PMID:
+    is_a: regulon regulon interaction
+    inherit_properties: true
+    represented_as: edge
+    input_label: PMID
+
+regulon:
+    is_a: regulon regulon interaction
+    inherit_properties: true
+    represented_as: edge
+    input_label: regulon
+
