@@ -29,9 +29,24 @@
 #    preferred_id: uniprot
 #    input_label: uniprot_protein
 
+#gene:
+#    represented_as: node
+#    input_label: regulons
+
 gene:
     represented_as: node
-    input_label: regulons
+    preferred_id: hgnc.symbol
+    input_label: gene
+    properties:
+        name: str
+
+transcription factor:
+    is_a: gene
+    represented_as: node
+    preferred_id: hgnc.symbol
+    input_label: transcription factor
+    properties:
+        name: str
 
 
 #-------------------------------------------------------------------
@@ -48,14 +63,26 @@ gene:
 #        consensus_direction: bool
 #        consensus_stimulation: boo
 
-regulon regulon interaction:
-    is_a: pairwise molecular interaction
+#regulon regulon interaction:
+#    is_a: pairwise molecular interaction
+#    represented_as: edge
+#    input_label: regulon_regulon_interaction
+#    properties:
+#        resources: string
+#        references: string
+#        weight: float
+
+transcriptional regulation:
+    is_a: pairwise gene to gene interaction
     represented_as: edge
-    input_label: regulon_regulon_interaction
+    source: transcription factor
+    target: gene
+    input_label: transcriptional regulation
     properties:
-        resources: string
-        references: string
-        weight: float
+        activation_or_inhibition: str
+        resources: str
+        references: str
+        sign_decision: str
 
 #====   INHERITED EDGES
 #activation:
@@ -88,21 +115,21 @@ regulon regulon interaction:
 #    represented_as: edge
 #    input_label: ubiquitination
 
-default activation:
-    is_a: regulon regulon interaction
-    inherit_properties: true
-    represented_as: edge
-    input_label: default activation
-
-PMID:
-    is_a: regulon regulon interaction
-    inherit_properties: true
-    represented_as: edge
-    input_label: PMID
-
-regulon:
-    is_a: regulon regulon interaction
-    inherit_properties: true
-    represented_as: edge
-    input_label: regulon
+#default activation:
+#    is_a: regulon regulon interaction
+#    inherit_properties: true
+#    represented_as: edge
+#    input_label: default activation
+#
+#PMID:
+#    is_a: regulon regulon interaction
+#    inherit_properties: true
+#    represented_as: edge
+#    input_label: PMID
+#
+#regulon:
+#    is_a: regulon regulon interaction
+#    inherit_properties: true
+#    represented_as: edge
+#    input_label: regulon
 

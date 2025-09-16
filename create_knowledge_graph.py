@@ -69,7 +69,8 @@ print(paths)
 # Choose the node type you want appear in the Knowledge Graph
 node_types = [
     # AdapterNodeType.PROTEIN
-    AdapterNodeType.REGULON
+    AdapterNodeType.GENE,
+    AdapterNodeType.TRANSCRIPTION_FACTOR
 ]
 
 # Choose protein adapter fields to include in the knowledge graph.
@@ -78,7 +79,7 @@ node_fields = [
     # AdapterProteinField.PREFERRED_ID,
     # AdapterProteinField.GENE_SYMBOL,
     # AdapterProteinField.NCBI_TAX_ID
-    AdapterRegulonField.ID
+    AdapterRegulonField.GENE_SYMBOL
 ]
 
 # Choose the node type you want appear in the Knowledge Graph
@@ -89,10 +90,7 @@ edge_types = [
     # AdapterEdgeType.PHOSPHORYLATION,
     # AdapterEdgeType.UBIQUITINATION,
     # AdapterEdgeType.INHIBITION
-    AdapterEdgeType.REGULON_REGULON_INTERACTION,
-    AdapterEdgeType.PMID,
-    AdapterEdgeType.DEFAULT_ACTIVATION,
-    AdapterEdgeType.PMID
+    AdapterEdgeType.TRANSCRIPTIONAL_REGULATION
 ]
 
 # (there is not code here!) Choose interaction adapter fields to include in the knowledge graph.

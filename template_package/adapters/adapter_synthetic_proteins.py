@@ -1,5 +1,6 @@
 import os
 from enum import Enum, auto
+from functools import lru_cache
 from itertools import chain
 from typing import Optional, Generator
 from pathlib import Path
@@ -18,7 +19,8 @@ class AdapterNodeType(Enum):
     """
 
     # PROTEIN = auto()
-    REGULON = auto()
+    GENE = auto()
+    TRANSCRIPTION_FACTOR = auto()
 
 
 class AdapterRegulonField(Enum):
@@ -26,7 +28,8 @@ class AdapterRegulonField(Enum):
     Define possible fields the adapter can provide for regulons.
     """
 
-    ID = "id"
+    # ID = "id"
+    GENE_SYMBOL = "symbol"
 
 
 class AdapterProteinField(Enum):
@@ -52,10 +55,7 @@ class AdapterEdgeType(Enum):
     # UBIQUITINATION = "ubiquitination"
     # INHIBITION = "inhibition"
 
-    REGULON_REGULON_INTERACTION = "regulon_regulon_interaction"
-    PMID = "PMID"
-    DEFAULT_ACTIVATION = "default activation"
-    REGULON = "regulon"
+    TRANSCRIPTIONAL_REGULATION = "regulates"
 
 
 class AdapterRegulonRegulonEdgeField(Enum):
@@ -63,9 +63,10 @@ class AdapterRegulonRegulonEdgeField(Enum):
     Define possible fields the adapter can provide for regulon-regulon edges.
     """
 
+    WEIGHT = "weight"
     RESOURCES = "resources"
     REFERENCES = "references"
-    WEIGHT = "weight"
+    SIGN_DECISION = "sign_decision"
 
 
 class AdapterProteinProteinEdgeField(Enum):
@@ -127,19 +128,18 @@ class Adapter:
         """
         logger.info("Reading nodes.")
         df = self._read_csv()
+        self.genes = df["target"].unique()
+        self.tf = df["source"].unique()
 
         # Generator for nodes in the `source` column
-        for row in df.itertuples(index=False):
-            id = row.source
+        for node_id in self.tf:
+            id = self._prefix(node_id)
             # input_label = "uniprot_protein"
-            input_label = "regulons"
+            input_label = "transcription factor"
 
-            # properties = {
-            #     'genesymbol': row.source_genesymbol,
-            #     'ncbi_tax_id': row.ncbi_tax_id_source,
-            #     'entity_type': row.entity_type_source,
-            # }
-            properties = {}
+            properties = {
+                'name': node_id
+            }
 
             yield (
                 id,
@@ -148,17 +148,14 @@ class Adapter:
             )
 
         # Generator for nodes in the `target` column
-        for row in df.itertuples(index=False):
-            id = row.target
+        for node_id in self.genes:
+            id = self._prefix(node_id)
             # input_label = "uniprot_protein"
-            input_label = "regulons"
+            input_label = "gene"
 
-            # properties = {
-            #     'genesymbol': row.target_genesymbol,
-            #     'ncbi_tax_id': row.ncbi_tax_id_target,
-            #     'entity_type': row.entity_type_target,
-            # }
-            properties = {}
+            properties = {
+                'name': node_id
+            }
 
             yield (
                 id,
@@ -181,32 +178,27 @@ class Adapter:
             # Concatenate source and target, i.e., "SOD1EGFR"
             id = f"{row.source}{row.target}"
 
-            source = row.source
+            source = self._prefix(row.source)
 
-            target = row.target
+            target = self._prefix(row.target)
 
             # type = row.type
-            type = row.sign_decision
-
-            # properties = {
-            #     'is_stimulation': row.is_stimulation,
-            #     'is_inhibition': row.is_inhibition,
-            #     'consensus_direction': row.consensus_direction,
-            #     'consensus_stimulation': row.consensus_stimulation,
-            #     'consensus_inhibition': row.consensus_inhibition
-            # }
+            relationship_label = "transcriptional regulation"
 
             properties = {
                 'resources': row.resources,
                 'references': row.references,
-                'weight': row.weight
+                'sign_decision': row.sign_decision,
             }
+            properties["activation_or_inhibition"] = (
+                "activation" if row.weight > 0 else "inhibition"
+            )
 
             yield (
                 id,
                 source,
                 target,
-                type,
+                relationship_label,
                 properties
             )
 
@@ -253,4 +245,8 @@ class Adapter:
         if edge_fields:
             self.edge_fields = edge_fields
         else:
-            self.edge_fields = [field for field in chain()]
+            self.edge_fields = [field for field in AdapterRegulonRegulonEdgeField]
+
+    @lru_cache(maxsize=None)
+    def _prefix(self, string):
+        return f"hgnc.symbol:{string}"
